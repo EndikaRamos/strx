@@ -1,12 +1,12 @@
 # strx
 
-Small helpers to reduce visual noise and make code easier to read. Personal tool, zero dependencies.
+Small helpers for my Go projects. Zero external dependencies.
 
-## Note
+I just prefer reading `strx.IsBlank(x)` instead of writing `strings.TrimSpace(x) == ""` everywhere.
 
-I built this mainly for my own Go projects because I prefer reading `strx.IsBlank(x)` over repeating `strings.TrimSpace(x) == ""` across thousands of files.
+Yes, I know I can do all of this with the standard library, that's exactly what I'm using inside the functions xD.
 
-If you prefer strict stdlib-only Go, this package isn't for you — feel free to skip it.
+I'll add more functions when I need them, change names if I don't like them and probably remove some of them too.
 
 ## Install
 
@@ -17,20 +17,21 @@ go get github.com/EndikaRamos/strx
 ## Usage
 
 ```go
-if strx.IsBlank(req.Email) {
-	return ErrEmailRequired
-}
-
-name := strx.DefaultIfBlank(req.DisplayName, "anonymous")
+import "github.com/EndikaRamos/strx"
 ```
 
-## What's inside
+```go
+strx.IsBlank(name)
+strx.HasAnyEmpty(name, email, password)
+strx.IsOneOf(status, 200, 201, 204)
+strx.IsBetween(port, 1, 65535)
+strx.ReplaceIfBlank(name, "anonymous")
+strx.IsLike(filename, strx.MatchGlob, "*.jpg", "*.png")
+```
 
-* `IsEmpty(s)` — `s == ""`
-* `IsBlank(s)` — `strings.TrimSpace(s) == ""`
-* `DefaultIfBlank(s, fallback)` — returns `fallback` when `IsBlank(s)` is true
+Want to know what the other functions do? Just read the code, it's not that complicated.
 
-Zero external dependencies, no global state, no panics.
+It's a personal tool, if you find it useful, use it. If not, just don't.
 
 ## License
 
