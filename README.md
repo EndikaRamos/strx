@@ -11,4 +11,4 @@ If you prefer strict stdlib-only Go, this package isn't for you — feel free to
 ## Install
 
 ```bash
-go get [github.com/your-user/strx](https://github.com/your-user/strx)
+go get [github.com/EndikaRamos/strx](https://github.com/EndikaRamos/strx)
