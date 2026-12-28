@@ -1,0 +1,224 @@
+// Package strx is a set of small helpers to reduce visual noise. Zero dependencies.
+package strx
+
+import (
+	"path"
+	"slices"
+	"strings"
+	"unicode/utf8"
+)
+
+// ##### Types and constraints #####
+
+// MatchMode tells IsLike how to compare.
+type MatchMode uint8
+
+// Match modes.
+const (
+	MatchExact MatchMode = iota
+	MatchPrefix
+	MatchContains
+	MatchGlob
+)
+
+// Integer is any int or uint, named types included.
+type Integer interface {
+	~int | ~int8 | ~int16 | ~int32 | ~int64 |
+		~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr
+}
+
+// ##### String functions (empty, blank, and trimmed) #####
+
+// IsEmpty is haystack == "".
+func IsEmpty(haystack string) bool { return haystack == "" }
+
+// IsNotEmpty is haystack != "".
+func IsNotEmpty(haystack string) bool { return haystack != "" }
+
+// IsBlank is strings.TrimSpace(haystack) == "".
+func IsBlank(haystack string) bool { return strings.TrimSpace(haystack) == "" }
+
+// IsNotBlank is !IsBlank(haystack).
+func IsNotBlank(haystack string) bool { return !IsBlank(haystack) }
+
+// IsTrimmed is strings.TrimSpace(haystack) == haystack.
+func IsTrimmed(haystack string) bool { return strings.TrimSpace(haystack) == haystack }
+
+// ##### String functions (variadic) #####
+
+// AreAllEmpty is true when every string is "". Also true with none.
+func AreAllEmpty(haystacks ...string) bool {
+	return !slices.ContainsFunc(haystacks, IsNotEmpty)
+}
+
+// AreAllBlank is true when every string is blank. Also true with none.
+func AreAllBlank(haystacks ...string) bool {
+	return !slices.ContainsFunc(haystacks, IsNotBlank)
+}
+
+// AreAllEmptyOrAllPresent is true when every string is empty or none are empty.
+func AreAllEmptyOrAllPresent(haystacks ...string) bool {
+	return AreAllEmpty(haystacks...) || !HasAnyEmpty(haystacks...)
+}
+
+// HasAnyEmpty is true when at least one string is "".
+func HasAnyEmpty(haystacks ...string) bool {
+	return slices.ContainsFunc(haystacks, IsEmpty)
+}
+
+// HasAnyBlank is true when at least one string is blank.
+func HasAnyBlank(haystacks ...string) bool {
+	return slices.ContainsFunc(haystacks, IsBlank)
+}
+
+// ##### Padding functions #####
+
+// PadRight pads s on the right with pad until its rune length reaches width.
+// If s is already at least width runes or pad is empty, s is returned unchanged.
+func PadRight(s string, width int, pad string) string {
+	return padString(s, width, pad, true)
+}
+
+// PadLeft pads s on the left with pad until its rune length reaches width.
+// If s is already at least width runes or pad is empty, s is returned unchanged.
+func PadLeft(s string, width int, pad string) string {
+	return padString(s, width, pad, false)
+}
+
+func padString(s string, width int, pad string, right bool) string {
+	if pad == "" || width <= 0 {
+		return s
+	}
+	cur := utf8.RuneCountInString(s)
+	if cur >= width {
+		return s
+	}
+	missing := width - cur
+	padRunes := utf8.RuneCountInString(pad)
+	if padRunes == 0 {
+		return s
+	}
+	repeats := (missing + padRunes - 1) / padRunes
+	filler := strings.Repeat(pad, repeats)
+	fillerRunes := []rune(filler)
+	filler = string(fillerRunes[:missing])
+	if right {
+		return s + filler
+	}
+	return filler + s
+}
+
+// ##### Slice and membership functions #####
+
+// HasElements is len(haystack) > 0.
+func HasElements[T any](haystack []T) bool { return len(haystack) > 0 }
+
+// IsEmptySlice reports whether haystack has no elements.
+func IsEmptySlice[T any](haystack []T) bool { return len(haystack) == 0 }
+
+// IsOneOf is slices.Contains, with the needle first.
+func IsOneOf[T comparable](needle T, haystack ...T) bool {
+	return slices.Contains(haystack, needle)
+}
+
+// IsNotOneOf is !IsOneOf(needle, haystack...).
+func IsNotOneOf[T comparable](needle T, haystack ...T) bool {
+	return !IsOneOf(needle, haystack...)
+}
+
+// AreAllEqual is true when everything in haystack equals needle. Also true with none.
+func AreAllEqual[T comparable](needle T, haystack ...T) bool {
+	return !slices.ContainsFunc(haystack, func(v T) bool { return v != needle })
+}
+
+// ##### Comparison and range functions #####
+
+// IsLike is true when haystack matches any needle using mode.
+// Bad globs and unknown modes never match.
+func IsLike(haystack string, mode MatchMode, needles ...string) bool {
+	return slices.ContainsFunc(needles, func(needle string) bool {
+		switch mode {
+		case MatchExact:
+			return haystack == needle
+		case MatchPrefix:
+			return strings.HasPrefix(haystack, needle)
+		case MatchContains:
+			return strings.Contains(haystack, needle)
+		case MatchGlob:
+			matched, err := path.Match(needle, haystack)
+			return err == nil && matched
+		default:
+			return false
+		}
+	})
+}
+
+// IsBetween is lo <= needle && needle <= hi.
+func IsBetween[T Integer](needle, lo, hi T) bool {
+	return needle >= lo && needle <= hi
+}
+
+// ##### Boolean functions #####
+
+// IsAnyTrue is true when at least one value is true.
+func IsAnyTrue(haystack ...bool) bool { return slices.Contains(haystack, true) }
+
+// AreAllTrue is true when every value is true. Also true with none.
+func AreAllTrue(haystacks ...bool) bool {
+	return !slices.Contains(haystacks, false)
+}
+
+// AreAllFalse is true when every value is false. Also true with none.
+func AreAllFalse(haystacks ...bool) bool { return !IsAnyTrue(haystacks...) }
+
+// ##### Replacement functions #####
+
+// ReplaceIfEmpty returns replacement when IsEmpty(value) is true.
+func ReplaceIfEmpty(value, replacement string) string {
+	if IsEmpty(value) {
+		return replacement
+	}
+	return value
+}
+
+// ReplaceIfNotEmpty returns replacement when IsNotEmpty(value) is true.
+func ReplaceIfNotEmpty(value, replacement string) string {
+	if IsNotEmpty(value) {
+		return replacement
+	}
+	return value
+}
+
+// ReplaceIfBlank returns replacement when IsBlank(value) is true.
+func ReplaceIfBlank(value, replacement string) string {
+	if IsBlank(value) {
+		return replacement
+	}
+	return value
+}
+
+// ReplaceIfNotBlank returns replacement when IsBlank(value) is false.
+func ReplaceIfNotBlank(value, replacement string) string {
+	if IsNotBlank(value) {
+		return replacement
+	}
+	return value
+}
+
+// ReplaceIfHasElements returns replacement when HasElements(haystack) is true.
+// Returns the same slice, not a copy: editing it edits the original.
+func ReplaceIfHasElements[T any](haystack, replacement []T) []T {
+	if HasElements(haystack) {
+		return replacement
+	}
+	return haystack
+}
+
+// ReplaceIfNoElements returns replacement when HasElements(haystack) is false.
+// Returns the same slice, not a copy: editing it edits the original.
+func ReplaceIfNoElements[T any](haystack, replacement []T) []T {
+	if !HasElements(haystack) {
+		return replacement
+	}
+	return haystack
+}
