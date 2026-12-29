@@ -8,6 +8,8 @@ Yes, I know I can do all of this with the standard library, that's exactly what 
 
 I'll add more functions when I need them, change names if I don't like them and probably remove some of them too.
 
+I usually say, make the repetitive easy to read, so what matters has room to stand out
+
 ## Install
 
 ```bash
