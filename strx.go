@@ -297,6 +297,14 @@ func FixStrBlanks(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
+// CharToEmpty returns "" if text is exactly char, or text otherwise.
+func CharToEmpty(text string, char rune) string {
+	if text == string(char) {
+		return ""
+	}
+	return text
+}
+
 // SplitList splits text on separators, or on commas and whitespace if none are given.
 // Items are trimmed and empty ones dropped.
 func SplitList(text string, separators ...rune) []string {
