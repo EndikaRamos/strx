@@ -324,3 +324,12 @@ func Truncate(text string, width int) string {
 	}
 	return string([]rune(text)[:max(width, 0)])
 }
+
+// FirstElement returns the first element of haystack, or the zero value if it has none.
+func FirstElement[T any](haystack []T) T {
+	if !HasElements(haystack) {
+		var zero T
+		return zero
+	}
+	return haystack[0]
+}
