@@ -388,3 +388,8 @@ func LastElement[T any](haystack []T) T {
 	}
 	return haystack[len(haystack)-1]
 }
+
+// TrimLineEndings removes trailing \r and \n characters from s.
+func TrimLineEndings(s string) string {
+	return strings.TrimRight(s, "\r\n")
+}
