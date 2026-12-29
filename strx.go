@@ -242,3 +242,39 @@ func IfNotEmptyElse[T any](value string, whenNotEmpty, otherwise T) T {
 	}
 	return otherwise
 }
+
+// IfBlankElse returns whenBlank if value is blank, or otherwise if not.
+// Both result arguments are evaluated eagerly.
+func IfBlankElse[T any](value string, whenBlank, otherwise T) T {
+	if IsBlank(value) {
+		return whenBlank
+	}
+	return otherwise
+}
+
+// IfNotBlankElse returns whenNotBlank if value is not blank, or otherwise if it is.
+// Both result arguments are evaluated eagerly.
+func IfNotBlankElse[T any](value string, whenNotBlank, otherwise T) T {
+	if IsNotBlank(value) {
+		return whenNotBlank
+	}
+	return otherwise
+}
+
+// IfHasElementsElse returns whenHasElements if haystack has elements, or otherwise if not.
+// Both result arguments are evaluated eagerly.
+func IfHasElementsElse[E, T any](haystack []E, whenHasElements, otherwise T) T {
+	if HasElements(haystack) {
+		return whenHasElements
+	}
+	return otherwise
+}
+
+// IfNoElementsElse returns whenNoElements if haystack has no elements, or otherwise if it does.
+// Both result arguments are evaluated eagerly.
+func IfNoElementsElse[E, T any](haystack []E, whenNoElements, otherwise T) T {
+	if !HasElements(haystack) {
+		return whenNoElements
+	}
+	return otherwise
+}
