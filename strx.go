@@ -325,6 +325,15 @@ func Truncate(text string, width int) string {
 	return string([]rune(text)[:max(width, 0)])
 }
 
+// TruncateBytes returns at most limit bytes of text, never ending in half a character.
+// When it cuts, any invalid UTF-8 is removed too.
+func TruncateBytes(text string, limit int) string {
+	if len(text) <= limit {
+		return text
+	}
+	return strings.ToValidUTF8(text[:max(limit, 0)], "")
+}
+
 // FirstElement returns the first element of haystack, or the zero value if it has none.
 func FirstElement[T any](haystack []T) T {
 	if !HasElements(haystack) {
@@ -332,4 +341,13 @@ func FirstElement[T any](haystack []T) T {
 		return zero
 	}
 	return haystack[0]
+}
+
+// LastElement returns the last element of haystack, or the zero value if it has none.
+func LastElement[T any](haystack []T) T {
+	if !HasElements(haystack) {
+		var zero T
+		return zero
+	}
+	return haystack[len(haystack)-1]
 }
