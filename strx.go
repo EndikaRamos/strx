@@ -290,6 +290,16 @@ func IfNoElementsElse[E, T any](haystack []E, whenNoElements, otherwise T) T {
 	return otherwise
 }
 
+// IfStrContains returns whenContains when haystack contains substr, or otherwise if not.
+// Both result arguments are evaluated eagerly, so prefer cheap values (scalars, small
+// structs, or already-built values) rather than allocations like append or clones.
+func IfStrContains[T any](haystack, substr string, whenContains, otherwise T) T {
+	if strings.Contains(haystack, substr) {
+		return whenContains
+	}
+	return otherwise
+}
+
 // ##### Other string functions #####
 
 // FixStrBlanks trims s and turns every run of whitespace (spaces, tabs, newlines) into a single space.
