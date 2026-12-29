@@ -4,6 +4,7 @@ package strx
 import (
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -226,6 +227,15 @@ func ReplaceIfNoElements[T any](haystack, replacement []T) []T {
 
 // ##### Conditional functions #####
 
+// IfElse returns whenTrue if condition is true, or otherwise if not.
+// Both result arguments are evaluated eagerly.
+func IfElse[T any](condition bool, whenTrue, otherwise T) T {
+	if condition {
+		return whenTrue
+	}
+	return otherwise
+}
+
 // IfEmptyElse returns whenEmpty if value is empty, or otherwise if not.
 // Both result arguments are evaluated eagerly.
 func IfEmptyElse[T any](value string, whenEmpty, otherwise T) T {
@@ -332,6 +342,15 @@ func TruncateBytes(text string, limit int) string {
 		return text
 	}
 	return strings.ToValidUTF8(text[:max(limit, 0)], "")
+}
+
+// JoinInts joins values as decimal numbers, with separator between them.
+func JoinInts(values []int, separator string) string {
+	texts := make([]string, len(values))
+	for i, value := range values {
+		texts[i] = strconv.Itoa(value)
+	}
+	return strings.Join(texts, separator)
 }
 
 // FirstElement returns the first element of haystack, or the zero value if it has none.
