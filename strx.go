@@ -5,6 +5,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -284,4 +285,23 @@ func IfNoElementsElse[E, T any](haystack []E, whenNoElements, otherwise T) T {
 // FixStrBlanks trims s and turns every run of whitespace (spaces, tabs, newlines) into a single space.
 func FixStrBlanks(s string) string {
 	return strings.Join(strings.Fields(s), " ")
+}
+
+// SplitUnique splits text on separators, or on commas and whitespace if none are given.
+// Items are trimmed; empty and repeated ones are dropped. Order of first appearance is kept.
+func SplitUnique(text string, separators ...rune) []string {
+	isSeparator := func(r rune) bool {
+		if len(separators) == 0 {
+			return r == ',' || unicode.IsSpace(r)
+		}
+		return slices.Contains(separators, r)
+	}
+
+	var out []string
+	for _, item := range strings.FieldsFunc(text, isSeparator) {
+		if item = strings.TrimSpace(item); item != "" && !slices.Contains(out, item) {
+			out = append(out, item)
+		}
+	}
+	return out
 }
