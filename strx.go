@@ -305,3 +305,11 @@ func SplitUnique(text string, separators ...rune) []string {
 	}
 	return out
 }
+
+// Truncate returns the first width runes of text, or text itself if it is not longer.
+func Truncate(text string, width int) string {
+	if utf8.RuneCountInString(text) <= width {
+		return text
+	}
+	return string([]rune(text)[:max(width, 0)])
+}
