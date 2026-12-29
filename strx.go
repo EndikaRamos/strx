@@ -287,9 +287,9 @@ func FixStrBlanks(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
-// SplitUnique splits text on separators, or on commas and whitespace if none are given.
-// Items are trimmed; empty and repeated ones are dropped. Order of first appearance is kept.
-func SplitUnique(text string, separators ...rune) []string {
+// SplitList splits text on separators, or on commas and whitespace if none are given.
+// Items are trimmed and empty ones dropped.
+func SplitList(text string, separators ...rune) []string {
 	isSeparator := func(r rune) bool {
 		if len(separators) == 0 {
 			return r == ',' || unicode.IsSpace(r)
@@ -299,7 +299,18 @@ func SplitUnique(text string, separators ...rune) []string {
 
 	var out []string
 	for _, item := range strings.FieldsFunc(text, isSeparator) {
-		if item = strings.TrimSpace(item); item != "" && !slices.Contains(out, item) {
+		if item = strings.TrimSpace(item); item != "" {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+// SplitUnique is SplitList without repeated items.
+func SplitUnique(text string, separators ...rune) []string {
+	var out []string
+	for _, item := range SplitList(text, separators...) {
+		if !slices.Contains(out, item) {
 			out = append(out, item)
 		}
 	}
