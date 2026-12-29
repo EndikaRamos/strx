@@ -278,3 +278,10 @@ func IfNoElementsElse[E, T any](haystack []E, whenNoElements, otherwise T) T {
 	}
 	return otherwise
 }
+
+// ##### Other string functions #####
+
+// FixStrBlanks trims s and turns every run of whitespace (spaces, tabs, newlines) into a single space.
+func FixStrBlanks(s string) string {
+	return strings.Join(strings.Fields(s), " ")
+}
