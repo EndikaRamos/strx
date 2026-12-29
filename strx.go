@@ -222,3 +222,14 @@ func ReplaceIfNoElements[T any](haystack, replacement []T) []T {
 	}
 	return haystack
 }
+
+// ##### Conditional functions #####
+
+// IfEmptyElse returns whenEmpty if value is empty, or otherwise if not.
+// Both result arguments are evaluated eagerly.
+func IfEmptyElse[T any](value string, whenEmpty, otherwise T) T {
+	if IsEmpty(value) {
+		return whenEmpty
+	}
+	return otherwise
+}
