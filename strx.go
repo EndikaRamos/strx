@@ -233,3 +233,12 @@ func IfEmptyElse[T any](value string, whenEmpty, otherwise T) T {
 	}
 	return otherwise
 }
+
+// IfNotEmptyElse returns whenNotEmpty if value is not empty, or otherwise if it is.
+// Both result arguments are evaluated eagerly.
+func IfNotEmptyElse[T any](value string, whenNotEmpty, otherwise T) T {
+	if IsNotEmpty(value) {
+		return whenNotEmpty
+	}
+	return otherwise
+}
