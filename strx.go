@@ -87,6 +87,18 @@ func PadLeft(s string, width int, pad string) string {
 	return padString(s, width, pad, false)
 }
 
+// PadBoth pads text on both sides until its rune length reaches width.
+// When the missing width is odd, the extra character goes on the right.
+func PadBoth(text string, width int, pad string) string {
+	length := utf8.RuneCountInString(text)
+
+	if length >= width || IsEmpty(pad) {
+		return text
+	}
+
+	return PadRight(PadLeft(text, length+(width-length)/2, pad), width, pad)
+}
+
 func padString(s string, width int, pad string, right bool) string {
 	if pad == "" || width <= 0 {
 		return s
@@ -343,6 +355,51 @@ func SplitUnique(text string, separators ...rune) []string {
 		}
 	}
 	return out
+}
+
+// StrSplit splits text into pieces of at most width runes.
+func StrSplit(text string, width int) []string {
+	if width < 1 {
+		return []string{text}
+	}
+
+	runes := []rune(text)
+	var out []string
+
+	for len(runes) > width {
+		out = append(out, string(runes[:width]))
+		runes = runes[width:]
+	}
+
+	return append(out, string(runes))
+}
+
+// WordWrap splits text into lines of at most width runes, preserving
+// whole words when possible and splitting words longer than width.
+func WordWrap(text string, width int) []string {
+	if width < 1 {
+		return []string{text}
+	}
+
+	var out []string
+	var line string
+
+	for _, word := range strings.Fields(text) {
+		if IsNotEmpty(line) {
+			if utf8.RuneCountInString(line)+1+utf8.RuneCountInString(word) <= width {
+				line += " " + word
+				continue
+			}
+
+			out = append(out, line)
+		}
+
+		parts := StrSplit(word, width)
+		out = append(out, parts[:len(parts)-1]...)
+		line = parts[len(parts)-1]
+	}
+
+	return append(out, line)
 }
 
 // Truncate returns the first width runes of text, or text itself if it is not longer.
