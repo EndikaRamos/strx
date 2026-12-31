@@ -2,6 +2,7 @@
 package strx
 
 import (
+	"cmp"
 	"path"
 	"slices"
 	"strconv"
@@ -449,4 +450,68 @@ func LastElement[T any](haystack []T) T {
 // TrimLineEndings removes trailing \r and \n characters from s.
 func TrimLineEndings(s string) string {
 	return strings.TrimRight(s, "\r\n")
+}
+
+// ##### Versions comparing functions #####
+
+// NormalizeVersion writes a version with "." as its only separator:
+// "12_4_1" is "12.4.1". It does not check it (see IsValidVersion).
+func NormalizeVersion(version string) string {
+	return strings.ReplaceAll(version, "_", ".")
+}
+
+// IsValidVersion tells whether version is one or more groups of ASCII digits
+// separated by "." or "_".
+func IsValidVersion(version string) bool {
+	for segment := range strings.SplitSeq(NormalizeVersion(version), ".") {
+		if segment == "" || strings.Trim(segment, "0123456789") != "" {
+			return false
+		}
+	}
+	return true
+}
+
+// GetMajorVersion is the first number of a valid version. ok is false when the
+// version is not valid or its major does not fit in an int.
+func GetMajorVersion(version string) (major int, ok bool) {
+	if !IsValidVersion(version) {
+		return 0, false
+	}
+	first, _, _ := strings.Cut(NormalizeVersion(version), ".")
+	major, err := strconv.Atoi(first)
+	if err != nil {
+		return 0, false
+	}
+	return major, true
+}
+
+// CompareVersions compares two versions number by number and returns -1, 0 or
+// +1. Missing numbers count as zero ("17" equals "17.0"), and numbers can have
+// any length. Check the versions with IsValidVersion first: for other texts the
+// order means nothing.
+func CompareVersions(a, b string) int {
+	a, b = NormalizeVersion(a), NormalizeVersion(b)
+	for a != "" || b != "" {
+		var x, y string
+		x, a, _ = strings.Cut(a, ".")
+		y, b, _ = strings.Cut(b, ".")
+		x, y = strings.TrimLeft(x, "0"), strings.TrimLeft(y, "0")
+		if c := cmp.Or(cmp.Compare(len(x), len(y)), strings.Compare(x, y)); c != 0 {
+			return c
+		}
+	}
+	return 0
+}
+
+// IsVersionAtMost tells whether version is not newer than limit, looking only
+// at as many numbers as limit has: "9.4" is at most "9", and "10.15" is not at
+// most "10.14". It is false when either of them is not valid.
+func IsVersionAtMost(version, limit string) bool {
+	if !IsValidVersion(version) || !IsValidVersion(limit) {
+		return false
+	}
+	version, limit = NormalizeVersion(version), NormalizeVersion(limit)
+	parts := strings.Split(version, ".")
+	count := min(len(parts), strings.Count(limit, ".")+1)
+	return CompareVersions(strings.Join(parts[:count], "."), limit) <= 0
 }
