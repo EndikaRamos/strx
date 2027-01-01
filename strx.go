@@ -454,17 +454,29 @@ func TrimLineEndings(s string) string {
 
 // ##### Versions comparing functions #####
 
-// NormalizeVersion writes a version with "." as its only separator:
-// "12_4_1" is "12.4.1". It does not check it (see IsValidVersion).
+// NormalizeVersion writes a version with "." as its only separator and without
+// leading zeros: "010_04_1" is "10.4.1". It keeps how many numbers it has ("10.0"
+// is not "10"), and does not check it (see IsValidVersion).
 func NormalizeVersion(version string) string {
-	return strings.ReplaceAll(version, "_", ".")
+	segments := strings.Split(strings.ReplaceAll(version, "_", "."), ".")
+	for i, segment := range segments {
+		if isNumber(segment) {
+			segments[i] = ReplaceIfEmpty(strings.TrimLeft(segment, "0"), "0")
+		}
+	}
+	return strings.Join(segments, ".")
+}
+
+// isNumber is true for one or more ASCII digits.
+func isNumber(text string) bool {
+	return IsNotEmpty(text) && IsEmpty(strings.Trim(text, "0123456789"))
 }
 
 // IsValidVersion tells whether version is one or more groups of ASCII digits
 // separated by "." or "_".
 func IsValidVersion(version string) bool {
 	for segment := range strings.SplitSeq(NormalizeVersion(version), ".") {
-		if segment == "" || strings.Trim(segment, "0123456789") != "" {
+		if !isNumber(segment) {
 			return false
 		}
 	}
@@ -495,7 +507,7 @@ func CompareVersions(a, b string) int {
 		var x, y string
 		x, a, _ = strings.Cut(a, ".")
 		y, b, _ = strings.Cut(b, ".")
-		x, y = strings.TrimLeft(x, "0"), strings.TrimLeft(y, "0")
+		x, y = ReplaceIfEmpty(x, "0"), ReplaceIfEmpty(y, "0")
 		if c := cmp.Or(cmp.Compare(len(x), len(y)), strings.Compare(x, y)); c != 0 {
 			return c
 		}
